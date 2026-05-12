@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Jurnal Video PKWU ✨ - HarmonyOS Design</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+        
+        :root {
+            --hw-blur: 32px;
+            --hw-border: rgba(255, 255, 255, 0.4);
+            --hw-shadow: 0 12px 40px rgba(0, 0, 0, 0.03);
+            --font-main: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body { 
+            font-family: var(--font-main); 
+            background-color: #f1f5f9;
+            color: #1e293b;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .harmony-aura {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            z-index: -1; overflow: hidden; background: #f8fafc;
+        }
+        .aura-blob {
+            position: absolute; border-radius: 50%; filter: blur(80px);
+            animation: floatAura 20s ease-in-out infinite alternate;
+            opacity: 0.6;
+        }
+        .blob-1 { width: 500px; height: 500px; background: rgba(52, 211, 153, 0.3); top: -10%; left: -10%; }
+        .blob-2 { width: 600px; height: 600px; background: rgba(167, 139, 250, 0.25); bottom: -20%; right: -10%; animation-delay: -5s; }
+        .blob-3 { width: 400px; height: 400px; background: rgba(56, 189, 248, 0.25); top: 40%; left: 40%; animation-delay: -10s; }
+
+        @keyframes floatAura {
+            0% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(5%, 10%) scale(1.1); }
+            100% { transform: translate(-5%, -5%) scale(0.9); }
+        }
+
+        .hw-widget {
+            background: rgba(255, 255, 255, 0.65);
+            backdrop-filter: blur(var(--hw-blur));
+            -webkit-backdrop-filter: blur(var(--hw-blur));
+            border: 1px solid var(--hw-border);
+            border-top: 1px solid rgba(255, 255, 255, 0.8);
+            border-left: 1px solid rgba(255, 255, 255, 0.8);
+            box-shadow: var(--hw-shadow);
+            border-radius: 28px;
+            transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s ease;
+        }
+
+        .hw-widget:hover {
+            box-shadow: 0 16px 50px rgba(0, 0, 0, 0.05);
+        }
+
+        .hw-input {
+            background: rgba(255, 255, 255, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            border-radius: 18px;
+            transition: all 0.3s ease;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.01);
+        }
+        .hw-input:focus {
+            background: rgba(255, 255, 255, 0.9);
+            border-color: #10b981;
+            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.15), inset 0 2px 4px rgba(0,0,0,0.01);
+            outline: none;
+        }
+
+        .bouncy-press:active { transform: scale(0.96); }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* Floating Pill Nav */
+        .pill-nav {
+            position: sticky; top: 16px; z-index: 50;
+            background: rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255,255,255,0.7);
+            padding: 6px; border-radius: 999px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.04);
+        }
+        .pill-btn {
+            border-radius: 999px; padding: 10px 20px; font-weight: 600; font-size: 14px;
+            color: #64748b; transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex; align-items: center; gap: 8px; justify-content: center;
+        }
+        .pill-btn.active {
+            background: white; color: #0f766e;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.06);
+        }
+
+        /* Dynamic Island Toast */
+        #hwToast {
+            position: fixed; top: -100px; left: 50%; transform: translateX(-50%);
+            z-index: 9999; transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            opacity: 0; pointer-events: none;
+        }
+        #hwToast.show { top: 24px; opacity: 1; pointer-events: auto; }
+        
+        .fade-in { animation: fadeIn 0.4s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        /* Offline Indicator */
+        .offline-banner {
+            display: none; background: #ef4444; color: white; text-align: center; font-size: 12px; font-weight: bold; padding: 4px;
+        }
+        body.is-offline .offline-banner { display: block; }
+    </style>
+</head>
+<body class="min-h-screen pb-12 flex flex-col items-center">
+    <div class="offline-banner w-full z-[100] sticky top-0"><i class="fas fa-wifi mr-2"></i> Mode Offline: Tidak ada koneksi internet</div>
+
+    <div class="harmony-aura">
+        <div class="aura-blob blob-1"></div>
+        <div class="aura-blob blob-2"></div>
+        <div class="aura-blob blob-3"></div>
+    </div>
+
+    <div id="hwToast" class="hw-widget py-3 px-5 flex items-center gap-3 text-sm font-bold shadow-xl border-t border-white">
+        <span id="toastIcon" class="text-xl"></span>
+        <span id="toastMessage"></span>
+    </div>
+
+    <div class="w-full max-w-5xl px-4 md:px-6 pt-6 flex flex-col items-center">
+        
+        <!-- Header Widget -->
+        <div class="w-full hw-widget relative overflow-hidden p-8 flex flex-col md:flex-row items-center justify-between gap-6 mb-6 group">
+            <div class="absolute -right-20 -top-20 w-64 h-64 bg-emerald-400/20 blur-3xl rounded-full transition-transform duration-700 group-hover:scale-150"></div>
+            <div class="flex items-center gap-5 relative z-10 w-full md:w-auto">
+                <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-500 shadow-lg flex items-center justify-center text-white text-3xl shrink-0">
+                    <i class="fas fa-video"></i>
+                </div>
+                <div>
+                    <h1 class="text-2xl md:text-3xl font-extrabold text-slate-800 tracking-tight">Jurnal PKWU ✨</h1>
+                    <p class="text-sm font-semibold text-slate-500 mt-1">SMAN 1 Sariwangi • Pengolahan Non-Pangan</p>
+                </div>
+            </div>
+            <div class="relative z-10 flex items-center gap-2 bg-white/50 px-4 py-2 rounded-xl border border-white/60 shadow-sm self-start md:self-center" id="statusBadge">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" id="statusDot"></span>
+                <span class="text-xs font-bold text-slate-600 uppercase tracking-wide" id="statusText">Sistem Aktif</span>
+            </div>
+        </div>
+
+        <div class="pill-nav flex w-full max-w-md mb-8">
+            <button onclick="switchTab('upload')" id="tabUpload" class="pill-btn active flex-1 outline-none">
+                <i class="fas fa-cloud-upload-alt"></i> <span class="hidden sm:inline">Upload</span>
+            </button>
+            <button onclick="switchTab('list')" id="tabList" class="pill-btn flex-1 outline-none">
+                <i class="fas fa-history"></i> <span class="hidden sm:inline">Riwayat</span>
+            </button>
+            <button onclick="switchTab('report')" id="tabReport" class="pill-btn flex-1 outline-none">
+                <i class="fas fa-chart-pie"></i> <span class="hidden sm:inline">Laporan</span>
+            </button>
+        </div>
+
+        <div id="uploadSection" class="w-full">
+            <div class="hw-widget p-4 mb-6 flex items-start gap-4 border-l-4 border-l-blue-400 bg-blue-50/40">
+                <div class="bg-white text-blue-500 w-8 h-8 rounded-full flex items-center justify-center shrink-0 shadow-sm"><i class="fas fa-info"></i></div>
+                <div>
+                    <p class="text-sm font-medium text-slate-700 leading-relaxed">Tugas dapat dikerjakan <strong class="text-blue-600">Individu</strong> atau <strong class="text-blue-600">Berpasangan</strong>. Bebas pilih partner beda kelas!</p>
+                    <p class="text-xs font-semibold text-rose-500 mt-1"><i class="fas fa-exclamation-triangle mr-1"></i> Max ukuran video: ~40MB (Batas Google Server).</p>
+                </div>
+            </div>
+
+            <form id="tugasForm" onsubmit="event.preventDefault(); handleFormSubmit(this);">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    
+                    <!-- Kiri: Data Siswa -->
+                    <div class="lg:col-span-7 space-y-6">
+                        <!-- Card Anggota 1 -->
+                        <div class="hw-widget p-6">
+                            <div class="flex items-center gap-3 mb-5">
+                                <div class="w-8 h-8 rounded-xl bg-slate-800 text-white flex items-center justify-center font-bold text-sm shadow-md">1</div>
+                                <h3 class="font-bold text-slate-800">Main Character 👑</h3>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2 ml-1">Pilih Kelas</label>
+                                    <select id="kelas1" name="kelas1" required onchange="updateSiswaList(1)" class="w-full px-4 py-3.5 hw-input text-sm font-semibold text-slate-700 appearance-none cursor-pointer">
+                                        <option value="" disabled selected>Pilih Kelas...</option>
+                                        <option value="XI-1">XI-1</option><option value="XI-2">XI-2</option><option value="XI-3">XI-3</option>
+                                        <option value="XI-4">XI-4</option><option value="XI-5">XI-5</option><option value="XI-6">XI-6</option><option value="XI-7">XI-7</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2 ml-1">Nama Lengkap</label>
+                                    <select id="nama1" name="nama1" required disabled class="w-full px-4 py-3.5 hw-input text-sm font-semibold text-slate-700 appearance-none cursor-pointer disabled:opacity-50">
+                                        <option value="" disabled selected>Tunggu Kelas...</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card Anggota 2 -->
+                        <div class="hw-widget p-6 relative overflow-hidden group">
+                            <div class="absolute right-0 top-0 w-32 h-32 bg-slate-100 rounded-full -mr-16 -mt-16 blur-2xl transition-colors group-hover:bg-indigo-100"></div>
+                            <div class="flex items-center justify-between mb-5 relative z-10">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-8 h-8 rounded-xl bg-slate-200 text-slate-600 flex items-center justify-center font-bold text-sm shadow-inner">2</div>
+                                    <h3 class="font-bold text-slate-800">Partner in Crime 🤝</h3>
+                                </div>
+                                <span class="text-[10px] bg-white px-2 py-1 rounded-md text-slate-400 font-bold border border-slate-100">OPSIONAL</span>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 relative z-10">
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2 ml-1">Kelas Partner</label>
+                                    <select id="kelas2" name="kelas2" onchange="updateSiswaList(2)" class="w-full px-4 py-3.5 hw-input text-sm font-semibold text-slate-700 appearance-none cursor-pointer">
+                                        <option value="" selected>-- Mengerjakan Individu --</option>
+                                        <option value="XI-1">XI-1</option><option value="XI-2">XI-2</option><option value="XI-3">XI-3</option>
+                                        <option value="XI-4">XI-4</option><option value="XI-5">XI-5</option><option value="XI-6">XI-6</option><option value="XI-7">XI-7</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2 ml-1">Nama Partner</label>
+                                    <select id="nama2" name="nama2" disabled class="w-full px-4 py-3.5 hw-input text-sm font-semibold text-slate-700 appearance-none cursor-pointer disabled:opacity-50">
+                                        <option value="" selected>Tunggu Kelas...</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Kanan: Upload File -->
+                    <div class="lg:col-span-5 flex flex-col h-full">
+                        <div class="hw-widget p-6 flex flex-col h-full">
+                            <div class="mb-5">
+                                <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2 ml-1">Judul Karya / Produk 🏷️</label>
+                                <input type="text" id="judul" name="judul" required placeholder="Contoh: Sabun Lidah Buaya" class="w-full px-4 py-3.5 hw-input text-sm font-semibold text-slate-700">
+                            </div>
+                            
+                            <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2 ml-1">File Video 🎬</label>
+                            <div class="flex-1 min-h-[200px] border-2 border-dashed border-slate-300 rounded-2xl bg-white/30 flex flex-col items-center justify-center p-6 text-center cursor-pointer hover:border-emerald-400 hover:bg-emerald-50/50 transition-all group" onclick="document.getElementById('videoFile').click()">
+                                <div class="w-16 h-16 rounded-full bg-white shadow-sm flex items-center justify-center text-3xl text-slate-300 group-hover:text-emerald-500 group-hover:scale-110 transition-all mb-4">
+                                    <i class="fas fa-cloud-upload-alt"></i>
+                                </div>
+                                <h4 class="font-bold text-slate-700 text-sm mb-1" id="fileNameDisplay">Ketuk untuk pilih video</h4>
+                                <p class="text-xs text-slate-400 font-medium">MP4, MOV, WEBM (Max 40MB)</p>
+                                <input id="videoFile" name="videoFile" type="file" accept="video/*" required class="sr-only" onchange="updateFileName(this)">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" id="submitBtn" class="mt-8 w-full max-w-lg mx-auto flex justify-center items-center py-4 px-6 rounded-2xl shadow-[0_8px_20px_rgba(16,185,129,0.3)] text-base font-extrabold text-white bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 bouncy-press transition-all relative overflow-hidden group">
+                    <div class="absolute inset-0 w-full h-full bg-white/20 -translate-x-full group-hover:animate-[shimmer_1.5s_infinite]"></div>
+                    <span id="btnText" class="relative z-10 flex items-center gap-2">Kirim Karya Sekarang <i class="fas fa-rocket"></i></span>
+                    <i id="loadingIcon" class="fas fa-circle-notch fa-spin ml-2 hidden relative z-10"></i>
+                </button>
+            </form>
+        </div>
+
+        <div id="listSection" class="w-full hidden fade-in">
+            <div class="hw-widget p-6">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
+                    <div>
+                        <h3 class="text-xl font-extrabold text-slate-800">Riwayat Server 🗂️</h3>
+                        <p class="text-xs font-semibold text-slate-500 mt-1">Data ditarik real-time via API</p>
+                    </div>
+                    <button onclick="fetchDataTugas()" class="bg-white text-emerald-600 px-4 py-2 rounded-xl font-bold text-sm shadow-sm border border-slate-100 hover:bg-emerald-50 bouncy-press flex items-center gap-2">
+                        <i id="refreshIconList" class="fas fa-sync-alt"></i> Sinkronkan
+                    </button>
+                </div>
+                
+                <div class="bg-white/40 rounded-2xl border border-white overflow-hidden shadow-inner">
+                    <div class="overflow-x-auto no-scrollbar">
+                        <table class="w-full text-sm text-left text-slate-600 min-w-[600px]">
+                            <thead class="text-[11px] text-slate-500 uppercase tracking-wider bg-white/60 sticky top-0 backdrop-blur-md">
+                                <tr>
+                                    <th class="px-6 py-4 font-extrabold">Waktu Masuk</th>
+                                    <th class="px-6 py-4 font-extrabold">Kreator</th>
+                                    <th class="px-6 py-4 font-extrabold">Informasi Karya</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tableBodyList" class="divide-y divide-white/60">
+                                <!-- Data Injected Here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="reportSection" class="w-full hidden fade-in">
+            <!-- Filter Bar -->
+            <div class="hw-widget p-4 mb-6 flex flex-col md:flex-row items-center justify-between gap-4">
+                <div class="w-full md:w-1/3">
+                    <select id="filterKelas" onchange="generateReport()" class="w-full px-4 py-3 hw-input text-sm font-bold text-slate-700 outline-none cursor-pointer appearance-none">
+                        <option value="" disabled selected>Pilih Kelas Untuk Analisis...</option>
+                        <option value="XI-1">XI-1</option><option value="XI-2">XI-2</option><option value="XI-3">XI-3</option>
+                        <option value="XI-4">XI-4</option><option value="XI-5">XI-5</option><option value="XI-6">XI-6</option><option value="XI-7">XI-7</option>
+                    </select>
+                </div>
+                <button onclick="copyReportToWA()" id="btnWA" class="w-full md:w-auto px-6 py-3 bg-slate-800 hover:bg-slate-700 text-white rounded-xl font-bold shadow-md transition-all flex items-center justify-center gap-2 bouncy-press opacity-50 cursor-not-allowed" disabled>
+                    <i class="fab fa-whatsapp text-emerald-400 text-lg"></i> Salin Laporan WA
+                </button>
+            </div>
+
+            <!-- Stats Bar -->
+            <div class="grid grid-cols-3 gap-3 md:gap-5 mb-6">
+                <div class="hw-widget p-4 md:p-6 text-center flex flex-col items-center justify-center relative overflow-hidden group">
+                    <div class="absolute inset-0 bg-gradient-to-b from-white/40 to-transparent"></div>
+                    <div class="text-3xl md:text-4xl font-black text-slate-800 relative z-10" id="statTotal">-</div>
+                    <div class="text-[10px] md:text-xs font-bold text-slate-500 uppercase tracking-widest mt-2 relative z-10">Total Siswa</div>
+                </div>
+                <div class="hw-widget p-4 md:p-6 text-center flex flex-col items-center justify-center !border-emerald-200/50 relative overflow-hidden">
+                    <div class="absolute inset-0 bg-gradient-to-b from-emerald-50/50 to-transparent"></div>
+                    <div class="text-3xl md:text-4xl font-black text-emerald-600 relative z-10" id="statSudah">-</div>
+                    <div class="text-[10px] md:text-xs font-bold text-emerald-700 uppercase tracking-widest mt-2 relative z-10">Sudah Selesai ✅</div>
+                </div>
+                <div class="hw-widget p-4 md:p-6 text-center flex flex-col items-center justify-center !border-rose-200/50 relative overflow-hidden">
+                    <div class="absolute inset-0 bg-gradient-to-b from-rose-50/50 to-transparent"></div>
+                    <div class="text-3xl md:text-4xl font-black text-rose-500 relative z-10" id="statBelum">-</div>
+                    <div class="text-[10px] md:text-xs font-bold text-rose-700 uppercase tracking-widest mt-2 relative z-10">Status DPO 🚨</div>
+                </div>
+            </div>
+
+            <!-- Tables -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6" id="reportTablesContainer" style="display:none;">
+                <div class="hw-widget flex flex-col overflow-hidden !border-emerald-200/60">
+                    <div class="bg-emerald-50/80 px-6 py-4 border-b border-emerald-100 flex items-center justify-between">
+                        <h4 class="font-extrabold text-emerald-800 text-sm">Tim Produktif ✨</h4>
+                        <span class="text-xs bg-emerald-200/50 text-emerald-700 font-bold px-2 py-1 rounded-md" id="badgeSudah">0</span>
+                    </div>
+                    <div class="overflow-y-auto max-h-[400px] p-2 no-scrollbar bg-white/20">
+                        <table class="w-full text-xs text-left"><tbody id="tableSudah" class="divide-y divide-slate-100/50"></tbody></table>
+                    </div>
+                </div>
+
+                <div class="hw-widget flex flex-col overflow-hidden !border-rose-200/60">
+                    <div class="bg-rose-50/80 px-6 py-4 border-b border-rose-100 flex items-center justify-between">
+                        <h4 class="font-extrabold text-rose-800 text-sm">Belum Mengumpulkan 💀</h4>
+                        <span class="text-xs bg-rose-200/50 text-rose-700 font-bold px-2 py-1 rounded-md" id="badgeBelum">0</span>
+                    </div>
+                    <div class="overflow-y-auto max-h-[400px] p-2 no-scrollbar bg-white/20">
+                        <table class="w-full text-xs text-left"><tbody id="tableBelum" class="divide-y divide-slate-100/50"></tbody></table>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="reportPlaceholder" class="hw-widget p-12 text-center text-slate-400 mt-2 border-dashed border-2 border-white/60">
+                <div class="text-5xl mb-4 opacity-40">📊</div>
+                <p class="font-bold text-sm">Pilih kelas di atas untuk memulai analisis cerdas.</p>
+            </div>
+        </div>
+
+        <div class="mt-8 text-center opacity-60">
+            <p class="text-[11px] font-extrabold tracking-widest text-slate-500 uppercase">© 2026 SMAN 1 Sariwangi</p>
+        </div>
+    </div>
+
+    <script>
+        // URL BARU ANDA YANG SUDAH DIMASUKKAN
+        const GAS_URL = "https://script.google.com/macros/s/AKfycbxub51gfIlA3Ro8Y1brJzOx6j80gVh7vFL3ix25Vi7wWxuL576a3SxI8Y1a8DHV6YbnNw/exec";
+        
+        let globalSubmittedData = [];
+        let waTextReport = "";
+
+        const dataSiswa = {
+            "XI-1": ["ABDILLAH AL HAIDAR", "ALYKA NOER AZIZAH", "ANASTASYA KAMILA", "ANDI SETIA BUDI", "ANNISA NUR SAKINAH", "ERIS DESTIANA", "FADLAN ANUGRAH", "FASHA ATHARIKH", "FATIMAH DINARA SAFINA ZAHRATUSSYIFA S", "GILANG ABDURRAHMAN", "GILANG ALFARIZI", "JIHAN SRI WINDYANI", "MUHAMMAD DZIKRI FADIHILLAH", "MUHAMMAD RAFI RAMDHANI", "MUHAMMAD RAIHAN", "MUHAMMAD RIFKI MAULANA FIRDAUS", "NOVAL HIDAR SETIAWAN", "RAISYA SITI FATIMAH", "RANGGA KUSUMA ATMAJA", "REISYA AGUSTINA KAMIL", "RENDI M. RIZKY", "RIFFA NURFITRI", "SADIKH NAFIS PARAS", "SAFFA RAHMA MUFIDAH", "SELY ROSALIA", "SENI HURRIYAH AGUSTIN", "SEVA ANJANI", "SITI ANISA ZR", "SYIFA MIFTAHUL MA'ISYAH", "WINDA NURCAHYA AMALA", "YUGA RIZKY N", "ZAHRA TYUSITA", "ZALFA AVINA PUTRI", "ZASKYA SEKARWATI", "ZULFA ROBIUSSANI"],
+            "XI-2": ["AFZAN KAMIL HAYAT", "ANCA ADYA TIRTAΝΑ", "ANNISA RAHMA AKTORI", "AQILAH KHAERUNNADA PUTRI BACHTIAR", "AULIA RAMADANI FAISAL", "AYU CAHYA NINGRUM", "DESTY NAFISHA AURA BUNYAMIN", "FADLI FAHRUDIN W", "FAHRUL ROCA", "FITRIANI RAHMAWATI", "GILANG LUTFI NUR IKHSAN", "INDRA FRAMUDIA LESMANA", "JIHAN ZAKIATUL FAKHIRAH", "MARCELLA REZQIA UTAMI", "MEISYA AZZAHRA NURFADILA", "MOH RIZKI PADILAH", "MUHAMAD ARSHALAN ASHAYAM", "MUHAMMAD DZIKRI A.R", "NAZRIL MOCH. BINTANG", "NENENG NAILA KHOERUNNISA", "NENG SYLA NAYLA RAMADANI", "NOVIA NUR ELSA", "PAHMI SETIAWAN", "PAISAL ALI MUKTI", "PANDU RANGGA RESPATI", "PISA IRWANSAH", "PUTRA PRATAMA", "R.RANDHYNI KALINA D.P", "RENITA WULANDARI", "RIANI SRIL", "RIZKIRAMADANI", "SILPA MEYDINAH NURDIANSYAH", "SUCI NURLISA APRILLIAN", "TASYA KIRANIA ASTARI", "YOANNA SALSA APRIANA"],
+            "XI-3": ["ADAM AKMAL KURNIAWAN", "ANNISA SRI WAHYUNI", "ARDIAN PASYA", "ARI SAHABULLAH NASUTION", "ATHIFA KHANSA SALSABILA", "AURELIA PUSPITASARI", "DENIS PUTRA PRATAMA", "DESI", "DIANA SYA'BAN AGUSTIN", "ELEN NURHAYATI", "ERVINA LAILA KHOERUNA", "FAREL AGISTA DILA", "FEBY RIYANTI", "GIA TRI KARTA", "HANI ISLAMIYATI", "HILMAN FIRMANSYAH", "MUHAMAD RIDWAN", "MUHAMMAD NAZRIL ILHAM", "MUHAMMAD NURJAMAN", "NABILA KIRANA AZAHRA", "NISA NURSAIDAH", "RAFI FAHREZI", "REVA NURZAKIYA AWALIYAH", "RIVAN KURNIAWAN", "RIZKI AHMAD", "SALMA NURAZIZAH", "SILVI FEBRIANDI", "SILVIA AGUSTIN", "SOVIAN SAPUTRA", "SULTAN MAULANA IQBAL", "SYIFA MEILANI", "WAZNI ROBIATUL FALAH", "XENIA ANGGARENI MAWARNI PUTRI", "ZAHRAN MUHAMMAD ROHIM", "ZEIN ZIANA LESTARI"],
+            "XI-4": ["ABDAN HUBBAN", "ALISA NURUL FAJRI", "ANNISA FAUZIAH", "APOER PRIKEL", "CAHYANI AULIA", "CITRA AZZAHRA NURFADILAH", "FITRI AULIASARI", "HASBY ADZZIKRI NUGRAHA", "HILMA FAUZIAH", "HIRLAN SOBARI", "INTAN FAUZY RAHMA", "IQBAL NURIL H. I", "IRMA FEBRIANTI", "MIFTAH FAHRIZ FAUZAN", "MUHAMMAD RIDWAN NUGRAHA", "MUHAMMAD SOLEH FAUZAN", "NAGITA SILFANI", "NAVISA SOPIA", "NUR PATIMAH", "NURYANI", "RAISYA MUTHIA BILQIST", "KAYLA ADINKA SALWA", "RESTI NURPADILA", "RIFAT FADLLULLAH FATHIR", "RIRIN PUSPITA SARI", "RISMA AGUSTUSANTI", "SENI KHOIRINISA", "SEPTIAN RAMADANI", "TAFA Q SABILILLAH", "WAHID ABDUL ROHΜΑΝ", "WANDA NURAENI", "ZALFA NAFISAH PUTRI SUWARDI"],
+            "XI-5": ["ABDUL RAHMAN", "AI RIPAH ADAWIYAH", "AIDAH", "ALGA HERMANSYAH", "ALINA RAHMAWATI", "APIP", "ARIF PRATAMA", "ARINI SETIA MAULIDA", "AWAL SURYA MAHESA", "ERSA NURAISYAH", "FARHA FAUZIYAH", "FAUZAN FADLUROHMAN", "FAUZI AHMAD SABILILLAH", "GALIH MAULANA AZHAR", "GALIH TRIASBUDI", "HERLAN AHMAD KURNIAWAN", "MUHAMAD AROBANI", "MUHAMMAD ANDI WAHYUDIN", "NAFISAH HIJRATUL MUZDALIFAH", "NAZWA AZKYA AISYLLA", "NURUL HIDAYAH", "RAHMAT RAMDANI", "RENA SEPTIANI", "REVINA AMELIA", "ROMI FEBRIAN", "SALSA SITI ROHILA", "SANDI KURNIAWAN", "SENDI ROHMAN", "SITI NURAENI", "SITI NURJANAH", "SONA AGNIA SABILA", "TIARA YASMIN", "WANDI AWALUDIN", "YESSA LUTFIANI", "ZAHRA NADAROTUL HASANAH"],
+            "XI-6": ["ABDUL ROHIM", "AL FAJAR ADIGUNA", "ALIKA FITRI OKTAVIANI", "ANNAS AL-GIFARI", "ARDI RODIYAMSYAH", "FANIA LUTFIANI", "FITRIA RAMADHANI", "HANIFAH NURHASANAH", "ILHAM MAULANA", "KASIH LU'LU MAULIDA", "LAILA FIRGINI", "LARAS SRI PUSPITA RIDWANUL HAQ", "LISDA NURAENI", "LUSIANA RAHMAWATI ROSIDIN", "MALDA", "MELISA SITI HUMAIROH", "MOCH ALFHA RAIHAN", "MUHAMAD RAJIB AL-FAJRI", "MUHAMMAD MUZAKY", "NADILA PUTRI MAHARANI", "NAWAL LUTFIATUL M", "NAYSA FEBRIANTI", "NAZWA TASYA ILLAHI", "NIEDAL APRILIANI SOBARNA", "RENDI RAMDANI", "SALFA NUR AZIZAH", "SINDI ARLIANI", "SRI HANDAYANI", "TINA HERMAWATI", "TRI HARTINI", "TUTI PITRIYANTI", "VIA SEPTIANI", "WANDA NURUL AZKIYA", "WIRDI ASIYAMI", "YUDA PERMANA", "YUNI NURAENI"],
+            "XI-7": ["ABDUL FAIQ", "ALVA PRAYOGA", "AMELIANSAH SITI FATIMAH", "ANGGI NUR AULIA", "ARISMA ANJANI KUSUMAH", "CANDRA NUGRAHA PUTRA", "CHIKA AULIA RAHMA", "DENI AGUSTIANA", "ELIN NOVITA SARI", "FADIL FADLILAH", "FAIZ FATURRAMDAN", "FAJAR ABDUL HAKIM", "FILDA FADILA", "FITRI HARYANI", "GILANG RAMDHANI", "HAFIZ RAIHAN NUGRAHA", "INTAN ALYA PUTRI", "JULFI SYEKH A", "MUHAMAD RAIHAN", "MUHAMAD RIFQI ILHAM NUROHMAT", "MUHAMMAD FAHRI HIDAYAT", "NAILA SUCI RAHMADANI", "NATASYA ALMAHQVIRA", "NAZWA AULIA", "NESYA KHOERUNNISA", "NOVAL GUSTIA MAULANA", "RAI RIZAL NURDIANSYAH", "REHANNA JANATUL MAULID", "RISYA ALIFIA NOVENTI", "RIZKY RESTIANA", "RIZKYA PUTRIYANI JUWITA", "SEFFUL PERLATA", "SHALMAN ALIEF ALFARIZI", "SULIS SUKMAWATI", "YANI NURAENI", "ZAMZAM AMIRUL HAQ"]
+        };
+
+        // Deteksi Online / Offline
+        function updateOnlineStatus() {
+            const isOnline = navigator.onLine;
+            const body = document.body;
+            const dot = document.getElementById('statusDot');
+            const text = document.getElementById('statusText');
+
+            if (isOnline) {
+                body.classList.remove('is-offline');
+                dot.classList.replace('bg-rose-500', 'bg-emerald-500');
+                text.innerText = "Sistem Aktif";
+                showToast("Koneksi Internet Tersedia ✨", "success");
+            } else {
+                body.classList.add('is-offline');
+                dot.classList.replace('bg-emerald-500', 'bg-rose-500');
+                text.innerText = "Sistem Offline";
+                showToast("Koneksi Terputus! Anda sedang Offline 🚨", "error");
+            }
+        }
+        window.addEventListener('online', updateOnlineStatus);
+        window.addEventListener('offline', updateOnlineStatus);
+
+        // HarmonyOS Custom Toast System
+        function showToast(message, type = 'info') {
+            const t = document.getElementById('hwToast');
+            const icon = document.getElementById('toastIcon');
+            document.getElementById('toastMessage').innerText = message;
+            
+            t.className = 'hw-widget py-3 px-5 flex items-center gap-3 text-sm font-bold shadow-xl border-t border-white'; 
+
+            if (type === 'error') {
+                icon.innerHTML = '🚨'; t.classList.add('bg-rose-50/90', 'text-rose-700', 'border-rose-200');
+            } else if (type === 'success') {
+                icon.innerHTML = '✨'; t.classList.add('bg-emerald-50/90', 'text-emerald-700', 'border-emerald-200');
+            } else {
+                icon.innerHTML = '💡'; t.classList.add('text-slate-700');
+            }
+
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 3500);
+        }
+
+        function switchTab(tabName) {
+            ['upload', 'list', 'report'].forEach(name => {
+                document.getElementById(name + 'Section').classList.add('hidden');
+                document.getElementById('tab' + name.charAt(0).toUpperCase() + name.slice(1)).classList.remove('active');
+            });
+            document.getElementById(tabName + 'Section').classList.remove('hidden');
+            document.getElementById('tab' + tabName.charAt(0).toUpperCase() + tabName.slice(1)).classList.add('active');
+
+            if(tabName === 'list' || tabName === 'report') fetchDataTugas(); 
+        }
+
+        function fetchDataTugas() {
+            if(!navigator.onLine) {
+                return showToast("Tidak bisa sinkronisasi. Internet terputus!", "error");
+            }
+
+            const tableBodyList = document.getElementById('tableBodyList');
+            const refreshIcon = document.getElementById('refreshIconList');
+            if(refreshIcon) refreshIcon.classList.add('fa-spin');
+            
+            tableBodyList.innerHTML = `<tr><td colspan="3" class="px-6 py-12 text-center text-slate-400 font-bold"><i class="fas fa-circle-notch fa-spin text-emerald-500 text-2xl mb-3 block"></i>Sinkronisasi Cloud...</td></tr>`;
+
+            fetch(GAS_URL)
+                .then(r => r.json())
+                .then(result => {
+                    if(result.status === 'success') {
+                        globalSubmittedData = result.data; renderListTable();
+                        if(!document.getElementById('reportSection').classList.contains('hidden')) generateReport();
+                    } else { tableBodyList.innerHTML = `<tr><td colspan="3" class="px-6 py-6 text-center text-rose-500 font-bold">Sinkronisasi Gagal.</td></tr>`; }
+                })
+                .catch(e => { tableBodyList.innerHTML = `<tr><td colspan="3" class="px-6 py-6 text-center text-rose-500 font-bold">Server Unreachable. Pastikan URL sudah benar.</td></tr>`; })
+                .finally(() => { if(refreshIcon) refreshIcon.classList.remove('fa-spin'); });
+        }
+
+        function renderListTable() {
+            const tbody = document.getElementById('tableBodyList'); tbody.innerHTML = ""; 
+            if(!globalSubmittedData || globalSubmittedData.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="3" class="px-6 py-10 text-center text-slate-400 font-bold">Ruang penyimpanan kosong. Jadi yang pertama! 🚀</td></tr>`; return;
+            }
+
+            for(let i = globalSubmittedData.length - 1; i >= 0; i--) {
+                const row = globalSubmittedData[i];
+                let anggotaHtml = `<div class="font-extrabold text-slate-800">${row[1]} <span class="bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded text-[10px] ml-1 border border-slate-200/60 shadow-sm">${row[2]}</span></div>`;
+                if(row[3]) anggotaHtml += `<div class="font-bold text-slate-600 mt-1.5">${row[3]} <span class="bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded text-[10px] ml-1 border border-slate-200/60 shadow-sm">${row[4]}</span></div>`;
+
+                let linkHtml = row[6] ? `<a href="${row[6]}" target="_blank" class="inline-flex items-center mt-2 px-3 py-1 bg-white/60 hover:bg-white text-emerald-600 text-[10px] font-bold rounded-full transition-colors border border-emerald-100 shadow-sm"><i class="fas fa-play-circle mr-1.5"></i> Play Video</a>` : '';
+
+                tbody.innerHTML += `
+                    <tr class="hover:bg-white/80 transition-colors">
+                        <td class="px-6 py-5 whitespace-nowrap text-xs text-slate-400 align-top font-bold pt-6">${row[0]}</td>
+                        <td class="px-6 py-5 align-top">${anggotaHtml}</td>
+                        <td class="px-6 py-5 text-slate-700 align-top pt-5 font-bold text-sm">${row[5]} <br>${linkHtml}</td>
+                    </tr>`;
+            }
+        }
+
+        function generateReport() {
+            const kls = document.getElementById('filterKelas').value;
+            if(!kls) return;
+
+            document.getElementById('reportPlaceholder').style.display = 'none';
+            document.getElementById('reportTablesContainer').style.display = 'grid';
+            
+            const btnWA = document.getElementById('btnWA');
+            btnWA.disabled = false; btnWA.classList.remove('opacity-50', 'cursor-not-allowed', 'bg-slate-800'); btnWA.classList.add('bg-slate-900', 'hover:shadow-lg');
+
+            const masterList = dataSiswa[kls] || [];
+            let sudahMap = {}; 
+            
+            globalSubmittedData.forEach(row => {
+                if(row[2] === kls) sudahMap[row[1]] = { judul: row[5], partner: row[3] ? `Partner: ${row[3]} (${row[4]})` : 'Solo Player 🐺' };
+                if(row[4] === kls) sudahMap[row[3]] = { judul: row[5], partner: `Partner: ${row[1]} (${row[2]})` };
+            });
+
+            let dataSudah = [], dataBelum = [];
+            masterList.forEach(nama => { sudahMap[nama] ? dataSudah.push({ nama, info: sudahMap[nama] }) : dataBelum.push(nama); });
+
+            document.getElementById('statTotal').innerText = masterList.length;
+            document.getElementById('statSudah').innerText = dataSudah.length;
+            document.getElementById('statBelum').innerText = dataBelum.length;
+            document.getElementById('badgeSudah').innerText = dataSudah.length;
+            document.getElementById('badgeBelum').innerText = dataBelum.length;
+
+            const tbSudah = document.getElementById('tableSudah'), tbBelum = document.getElementById('tableBelum');
+            tbSudah.innerHTML = ''; tbBelum.innerHTML = '';
+
+            if(dataSudah.length === 0) tbSudah.innerHTML = '<tr><td colspan="2" class="px-4 py-6 text-center text-slate-400 font-bold italic">Zona Kosong 🥲</td></tr>';
+            if(dataBelum.length === 0) tbBelum.innerHTML = '<tr><td colspan="2" class="px-4 py-6 text-center text-slate-400 font-bold italic">Kelas GG! Clear semua 🎉</td></tr>';
+
+            dataSudah.forEach((item, i) => {
+                tbSudah.innerHTML += `
+                    <tr class="hover:bg-white/60">
+                        <td class="px-4 py-3 text-center text-slate-400 font-extrabold w-10">${i+1}</td>
+                        <td class="px-4 py-3">
+                            <div class="font-bold text-slate-800">${item.nama}</div>
+                            <div class="text-[10px] text-emerald-600 mt-1 font-semibold">Karya: ${item.info.judul}</div>
+                            <div class="text-[9px] text-slate-400 font-bold mt-0.5">${item.info.partner}</div>
+                        </td>
+                    </tr>`;
+            });
+
+            dataBelum.forEach((nama, i) => {
+                tbBelum.innerHTML += `
+                    <tr class="hover:bg-white/60">
+                        <td class="px-4 py-3 text-center text-slate-400 font-extrabold w-10">${i+1}</td>
+                        <td class="px-4 py-3 font-bold text-slate-700">${nama}</td>
+                    </tr>`;
+            });
+
+            // WA String Format
+            let tgl = new Date(); let formatTgl = `${tgl.getDate()}/${tgl.getMonth()+1}/${tgl.getFullYear()} ${tgl.getHours()}:${tgl.getMinutes().toString().padStart(2, '0')}`;
+            waTextReport = `*LAPORAN TUGAS PKWU 🎬*\n🏫 SMAN 1 Sariwangi\n\n*Kelas:* ${kls}\n*Waktu:* ${formatTgl}\n\n*✅ TIM PRODUKTIF (${dataSudah.length}):*\n`;
+            if(dataSudah.length===0) waTextReport += `- Kosong -\n`;
+            dataSudah.forEach((item, i) => { waTextReport += `${i+1}. ${item.nama}\n   ├ Karya: ${item.info.judul}\n   └ ${item.info.partner}\n`; });
+            waTextReport += `\n*❌ STATUS DPO / BELUM (${dataBelum.length}):*\n`;
+            if(dataBelum.length===0) waTextReport += `- CLEAR! 🎉 -\n`;
+            dataBelum.forEach((nama, i) => { waTextReport += `${i+1}. ${nama}\n`; });
+            waTextReport += `\nTolong disegerakan ya gengs! ✨`;
+        }
+
+        function copyReportToWA() {
+            if(!waTextReport) return;
+            const el = document.createElement('textarea'); el.value = waTextReport; document.body.appendChild(el); el.select(); document.execCommand('copy'); document.body.removeChild(el);
+            
+            const btn = document.getElementById('btnWA'); const orig = btn.innerHTML;
+            btn.innerHTML = `<i class="fas fa-check text-emerald-400"></i> Disalin!`;
+            setTimeout(() => btn.innerHTML = orig, 3000); showToast("Format WhatsApp Disalin! 📋", "success");
+        }
+
+        function updateSiswaList(idNum) {
+            const k = document.getElementById('kelas' + idNum).value, sel = document.getElementById('nama' + idNum);
+            if(!k) { sel.innerHTML = `<option value="" disabled selected>Tunggu Kelas...</option>`; sel.disabled = true; return; }
+            sel.innerHTML = '<option value="" disabled selected>-- Pilih Nama --</option>';
+            if (dataSiswa[k]) { dataSiswa[k].forEach(n => sel.innerHTML += `<option value="${n}">${n}</option>`); sel.disabled = false; }
+        }
+
+        function updateFileName(inp) {
+            const d = document.getElementById('fileNameDisplay');
+            if (inp.files && inp.files[0]) d.innerHTML = `<span class="text-emerald-600 font-bold bg-emerald-50 px-3 py-1 rounded-md"><i class="fas fa-check-circle mr-1"></i> ${inp.files[0].name}</span>`;
+            else d.innerHTML = 'Ketuk untuk pilih video';
+        }
+
+        function handleFormSubmit(form) {
+            // Cek status internet sebelum submit
+            if (!navigator.onLine) {
+                return showToast("Anda sedang offline! Aktifkan internet untuk mengirim.", "error");
+            }
+
+            if(!form.nama1.value) return showToast("Main Character wajib dipilih! 👑", "error");
+            if(form.kelas2.value && !form.nama2.value) return showToast("Nama Partner lupa dipilih! 🤝", "error");
+            if(form.nama1.value === form.nama2.value) return showToast("Gak bisa berpasangan sama diri sendiri! 😅", "error");
+            
+            const file = document.getElementById('videoFile').files[0];
+            if(!file) return showToast("File video belum masuk! 🎬", "error");
+            if(file.size > 40 * 1024 * 1024) return showToast("Waduh, ukuran video kebesaran (Maks 40MB).", "error");
+
+            const btn = document.getElementById('submitBtn');
+            btn.disabled = true; btn.classList.add('opacity-80', 'cursor-not-allowed', 'scale-95');
+            document.getElementById('btnText').innerHTML = 'Sinkronisasi Cloud...'; document.getElementById('loadingIcon').classList.remove('hidden');
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const payload = {
+                    nama1: form.nama1.value, kelas1: form.kelas1.value,
+                    nama2: form.nama2.value, kelas2: form.kelas2.value,
+                    judul: form.judul.value, fileName: file.name, mimeType: file.type,
+                    fileBase64: e.target.result.split(',')[1]
+                };
+
+                fetch(GAS_URL, { 
+                    method: 'POST', 
+                    redirect: 'follow',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(payload) 
+                })
+                .then(r => r.json())
+                .then(res => {
+                    if(res.status === 'success') {
+                        showToast("Mission Passed! Karya meluncur ke Cloud ✨", "success");
+                        form.reset(); updateSiswaList(1); updateSiswaList(2);
+                        document.getElementById('kelas2').value = ""; document.getElementById('nama2').disabled = true;
+                        updateFileName(document.getElementById('videoFile')); fetchDataTugas();
+                    } else showToast(`Gagal: ${res.message}`, "error");
+                })
+                .catch(err => {
+                    console.error("Detail Error:", err);
+                    showToast("Koneksi ditolak server. Pastikan URL aman!", "error");
+                })
+                .finally(() => {
+                    btn.disabled = false; btn.classList.remove('opacity-80', 'cursor-not-allowed', 'scale-95');
+                    document.getElementById('btnText').innerHTML = 'Kirim Karya Sekarang <i class="fas fa-rocket"></i>'; document.getElementById('loadingIcon').classList.add('hidden');
+                });
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Cek status awal saat halaman dimuat
+        updateOnlineStatus();
+    </script>
+</body>
+</html>
